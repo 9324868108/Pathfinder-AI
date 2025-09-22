@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pathfinder AI - Your Career Navigator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide-react@0.292.0/dist/lucide-react.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0a0a;
+            color: #f0f0f0;
+        }
+        .gradient-bg {
+            background: linear-gradient(270deg, #0a0a0a, #1a1a2a, #0a0a0a);
+            background-size: 600% 600%;
+            animation: gradientAnimation 16s ease infinite;
+        }
+        @keyframes gradientAnimation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .card {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        /* Custom scrollbar for a more modern look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a1a2a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4a5568;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #718096;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .utility-card-result {
+            white-space: pre-wrap;
+            background-color: rgba(0,0,0,0.2);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background-color: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            padding: 0.25rem;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            opacity: 0.5;
+            transition: opacity 0.2s;
+        }
+        .utility-card-result:hover .copy-btn {
+            opacity: 1;
+        }
+        /* News Modal Styles */
+        #news-modal {
+            background-color: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(15px);
+        }
+        .news-tab.active {
+            background-color: #2563eb;
+            color: white;
+        }
+        /* News Ticker Styles */
+        .news-ticker-container {
+            overflow: hidden;
+            background-color: rgba(0,0,0,0.2);
+        }
+        .news-ticker-content {
+            display: flex;
+            animation: ticker-scroll 40s linear infinite;
+        }
+        .news-ticker-item {
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+        @keyframes ticker-scroll {
+            from { transform: translateX(0%); }
+            to { transform: translateX(-100%); }
+        }
+        .suggested-question-btn {
+            background-color: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        /* Inspiration Quote Style */
+        #inspiration-quote-container {
+            transition: opacity 0.5s ease-in-out;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <div class="container mx-auto p-4 max-w-5xl">
+        <!-- Header -->
+        <header class="flex justify-between items-center py-4">
+            <div class="flex items-center gap-4">
+                <h1 class="text-2xl font-bold tracking-tight text-white">Pathfinder AI</h1>
+                <button id="open-news-modal" class="text-gray-400 hover:text-white transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-newspaper"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h16v14a2 2 0 0 1-2 2Z"/><path d="M16 8h-4"/><path d="M16 12h-4"/><path d="M12 16h-4"/></svg>
+                </button>
+            </div>
+            <div class="flex items-center gap-6">
+                <p id="current-date" class="text-sm text-gray-400 hidden md:block"></p>
+                <div id="inspiration-quote-container" class="w-72 h-16 card hidden lg:flex flex-col items-center justify-center text-center p-2 rounded-lg">
+                    <!-- Dynamic quote will be injected here -->
+                </div>
+            </div>
+        </header>
+        
+        <!-- News Ticker -->
+        <div id="news-ticker-container" class="news-ticker-container w-full p-2 rounded-lg my-4 text-sm">
+            <div id="news-ticker-content" class="news-ticker-content">
+                <!-- News items will be injected by JS -->
+                 <div class="news-ticker-item px-6 text-gray-400">Fetching latest headlines...</div>
+            </div>
+        </div>
+
+
+        <!-- Main Content -->
+        <main class="py-12 md:py-20 text-center">
+            <h2 class="text-4xl md:text-6xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 mb-4 leading-tight">
+                Navigate Your Future. Instantly.
+            </h2>
+            <p class="text-lg md:text-xl text-gray-300 max-w-3xl mx-auto mb-10">
+                Tell us your dream career or educational goal. Our AI will instantly generate a personalized, step-by-step roadmap for you.
+            </p>
+
+            <!-- Input Form -->
+            <form id="career-form" class="max-w-2xl mx-auto">
+                <div class="flex items-center p-2 rounded-full card shadow-lg">
+                    <div class="pl-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search text-gray-400"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+                    </div>
+                    <input type="text" id="career-input" placeholder="e.g., 'Become a full-stack developer in Germany'" class="w-full bg-transparent p-3 text-white placeholder-gray-500 focus:outline-none">
+                    <button type="submit" id="generate-btn" class="bg-blue-600 hover:bg-blue-700 transition-all text-white font-semibold px-6 py-3 rounded-full flex items-center space-x-2">
+                        <span>Generate</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wand-2"><path d="m21 2-9.6 9.6"></path><path d="M9.6 14.4 2 22"></path><path d="M12 6s4-1 7-4"></path><path d="m6 12-2 2s-1 4 2 7 7 2 7 2l2-2"></path></svg>
+                    </button>
+                </div>
+            </form>
+            
+            <!-- Example Prompts -->
+            <div id="example-prompts" class="mt-8 flex flex-wrap justify-center gap-3 text-sm">
+                <span class="text-gray-400 self-center">Try an example:</span>
+            </div>
+
+        </main>
+
+        <!-- Results Section -->
+        <div id="results-container" class="mt-8 space-y-8 pb-20">
+             <!-- Loader will be shown here -->
+             <div id="loader" class="hidden flex-col items-center justify-center text-center space-y-4 py-16">
+                 <svg class="animate-spin h-10 w-10 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                 </svg>
+                 <p class="text-lg text-gray-300">Pathfinder AI is charting your course... This may take a moment.</p>
+            </div>
+            <!-- Dynamic content will be injected here -->
+        </div>
+
+        <!-- Field Explorer Section -->
+        <section id="field-explorer-section" class="py-16">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold">Field Explorer</h2>
+                <p class="text-gray-400">Get a detailed AI analysis of any academic or professional field.</p>
+            </div>
+            <div class="card p-6 md:p-8 rounded-lg max-w-3xl mx-auto">
+                <form id="field-explorer-form" class="flex flex-col md:flex-row items-center gap-4">
+                    <input type="text" id="field-explorer-input" class="w-full bg-gray-900/50 p-3 rounded-md text-base focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="e.g., 'Computer Science in India'">
+                    <button type="submit" class="w-full md:w-auto bg-purple-600 hover:bg-purple-700 transition-all text-white font-semibold px-6 py-3 rounded-md">Analyze Field</button>
+                </form>
+            </div>
+            <div id="field-explorer-results" class="mt-8 max-w-3xl mx-auto"></div>
+        </section>
+        
+        <!-- AI Internship Finder -->
+        <section id="internship-section" class="py-16">
+             <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold">AI Internship Finder</h2>
+                <p class="text-gray-400">Find personalized internship opportunities and application guidance.</p>
+            </div>
+            <div class="card p-6 md:p-8 rounded-lg max-w-3xl mx-auto">
+                <form id="internship-form" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                    <div>
+                        <label for="internship-skills" class="block text-sm font-medium text-gray-300 mb-1">Your Skills</label>
+                        <input type="text" id="internship-skills" class="w-full bg-gray-900/50 p-2 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="e.g., Python, UI/UX">
+                    </div>
+                    <div>
+                        <label for="internship-experience" class="block text-sm font-medium text-gray-300 mb-1">Experience Level</label>
+                        <select id="internship-experience" class="w-full bg-gray-900/50 p-2 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            <option>Fresher</option>
+                            <option>Intermediate</option>
+                            <option>Experienced</option>
+                        </select>
+                    </div>
+                     <div>
+                        <label for="internship-location" class="block text-sm font-medium text-gray-300 mb-1">Location</label>
+                        <input type="text" id="internship-location" class="w-full bg-gray-900/50 p-2 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="e.g., Nashik, Pune">
+                    </div>
+                    <div class="md:col-span-3">
+                         <button type="submit" class="w-full mt-4 bg-teal-600 hover:bg-teal-700 transition-all text-white font-semibold px-4 py-2.5 rounded-lg">Find Internships</button>
+                    </div>
+                </form>
+            </div>
+            <div id="internship-results" class="mt-8 max-w-3xl mx-auto"></div>
+        </section>
+
+
+        <!-- AI Toolkits Section -->
+        <section id="toolkits-section" class="py-16 space-y-20">
+            <!-- Career Toolkit -->
+            <div>
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold">Career Toolkit</h2>
+                    <p class="text-gray-400">AI-powered tools to help you succeed professionally.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Resume Keywords Tool -->
+                    <div class="card p-6 rounded-lg">
+                        <form id="resume-form">
+                            <h3 class="text-xl font-bold mb-2 flex items-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-scan mr-2 text-green-400"><path d="M20 16.5v-11a2 2 0 0 0-2-2h-12a2 2 0 0 0-2 2v11"/><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 12.5a8.5 8.5 0 0 1-17 0"/><path d="M8 18a1 1 0 0 0 1-1v-1a1 1 0 0 0-2 0v1a1 1 0 0 0 1 1Z"/><path d="M16 18a1 1 0 0 0 1-1v-1a1 1 0 0 0-2 0v1a1 1 0 0 0 1 1Z"/></svg>Resume Keywords</h3>
+                            <p class="text-sm text-gray-400 mb-4">Paste a job description to extract key skills.</p>
+                            <textarea id="resume-input" rows="5" class="w-full bg-gray-900/50 p-2 rounded-md text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="Paste job description here..."></textarea>
+                            <button type="submit" class="w-full bg-green-600 hover:bg-green-700 transition-all text-white font-semibold px-4 py-2 rounded-lg">Extract Keywords</button>
+                            <div id="resume-result" class="utility-card-result hidden relative"></div>
+                        </form>
+                    </div>
+                    <!-- Interview Questions Tool -->
+                    <div class="card p-6 rounded-lg">
+                        <form id="interview-form">
+                            <h3 class="text-xl font-bold mb-2 flex items-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle-question mr-2 text-yellow-400"><path d="M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3"/><path d="M12 17h.01"/><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>Interview Prep</h3>
+                            <p class="text-sm text-gray-400 mb-4">Enter a job title to generate practice questions.</p>
+                            <input type="text" id="interview-input" class="w-full bg-gray-900/50 p-2 rounded-md text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-yellow-500" placeholder="e.g., 'Software Engineer'">
+                            <button type="submit" class="w-full bg-yellow-600 hover:bg-yellow-700 transition-all text-white font-semibold px-4 py-2 rounded-lg">Generate Questions</button>
+                            <div id="interview-result" class="utility-card-result hidden relative"></div>
+                        </form>
+                    </div>
+                    <!-- Cover Letter Tool -->
+                    <div class="card p-6 rounded-lg">
+                        <form id="letter-form">
+                            <h3 class="text-xl font-bold mb-2 flex items-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mail-plus mr-2 text-purple-400"><path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/><path d="M19 16v6"/><path d="M16 19h6"/></svg>Cover Letter Assistant</h3>
+                            <p class="text-sm text-gray-400 mb-4">Describe the job and your skills to draft a letter.</p>
+                            <textarea id="letter-input" rows="5" class="w-full bg-gray-900/50 p-2 rounded-md text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Paste job description here, then add a few of your top skills..."></textarea>
+                            <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 transition-all text-white font-semibold px-4 py-2 rounded-lg">Draft Letter</button>
+                            <div id="letter-result" class="utility-card-result hidden relative"></div>
+                        </form>
+                    </div>
+                    <!-- Profile Creation Tool -->
+                    <div class="card p-6 rounded-lg">
+                        <form id="profile-form">
+                            <h3 class="text-xl font-bold mb-2 flex items-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-round-plus mr-2 text-sky-400"><path d="M2 21a8 8 0 0 1 13.292-6"/><circle cx="10" cy="8" r="5"/><path d="M18 15h6"/><path d="M21 12v6"/></svg>Professional Bio Generator</h3>
+                            <p class="text-sm text-gray-400 mb-4">Provide your details to generate a professional bio.</p>
+                            <textarea id="profile-input" rows="5" class="w-full bg-gray-900/50 p-2 rounded-md text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="Your skills (e.g., Python, React), years of experience, and desired tone (e.g., professional, friendly)..."></textarea>
+                            <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 transition-all text-white font-semibold px-4 py-2 rounded-lg">Generate Bio</button>
+                            <div id="profile-result" class="utility-card-result hidden relative"></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Creation Toolkit -->
+            <div>
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold">Content Creation Toolkit</h2>
+                    <p class="text-gray-400">AI-powered tools to spark creativity and productivity.</p>
+                </div>
+                <div class="grid md:grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Idea Generator Tool -->
+                    <div class="card p-6 rounded-lg">
+                        <form id="idea-form">
+                            <h3 class="text-xl font-bold mb-2 flex items-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-lightbulb mr-2 text-orange-400"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>Idea Generator</h3>
+                            <p class="text-sm text-gray-400 mb-4">Enter a topic to brainstorm unique ideas.</p>
+                            <input type="text" id="idea-input" class="w-full bg-gray-900/50 p-2 rounded-md text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-orange-500" placeholder="e.g., 'Sustainable technology'">
+                            <button type="submit" class="w-full bg-orange-600 hover:bg-orange-700 transition-all text-white font-semibold px-4 py-2 rounded-lg">Generate Ideas</button>
+                            <div id="idea-result" class="utility-card-result hidden relative"></div>
+                        </form>
+                    </div>
+                    <!-- Blog Post Assistant Tool -->
+                    <div class="card p-6 rounded-lg">
+                        <form id="blog-form">
+                            <h3 class="text-xl font-bold mb-2 flex items-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text mr-2 text-rose-400"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>Blog Post Assistant</h3>
+                            <p class="text-sm text-gray-400 mb-4">Get a structured outline for your next article.</p>
+                            <input type="text" id="blog-input" class="w-full bg-gray-900/50 p-2 rounded-md text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-rose-500" placeholder="Enter your blog post title...">
+                            <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 transition-all text-white font-semibold px-4 py-2 rounded-lg">Create Outline</button>
+                            <div id="blog-result" class="utility-card-result hidden relative"></div>
+                        </form>
+                    </div>
+                    <!-- Social Media Post Crafter Tool -->
+                    <div class="card p-6 rounded-lg">
+                        <form id="social-form">
+                             <h3 class="text-xl font-bold mb-2 flex items-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-share-2 mr-2 text-teal-400"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>Social Post Crafter</h3>
+                            <p class="text-sm text-gray-400 mb-4">Craft the perfect post for any platform.</p>
+                            <textarea id="social-input" rows="3" class="w-full bg-gray-900/50 p-2 rounded-md text-sm mb-2 focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="Your core message..."></textarea>
+                            <select id="social-platform" class="w-full bg-gray-900/50 p-2 rounded-md text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                <option>LinkedIn</option>
+                                <option>X (Twitter)</option>
+                                <option>General/Professional</option>
+                            </select>
+                            <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 transition-all text-white font-semibold px-4 py-2 rounded-lg">Craft Post</button>
+                            <div id="social-result" class="utility-card-result hidden relative"></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Productivity Toolkit -->
+            <div>
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold">Productivity Toolkit</h2>
+                    <p class="text-gray-400">AI-powered tools to organize your tasks and manage your time.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- AI To-Do List Generator -->
+                    <div class="card p-6 rounded-lg">
+                        <form id="todo-form">
+                            <h3 class="text-xl font-bold mb-2 flex items-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list-checks mr-2 text-indigo-400"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>AI To-Do List</h3>
+                            <p class="text-sm text-gray-400 mb-4">Enter a goal to generate a prioritized to-do list.</p>
+                            <input type="text" id="todo-input" class="w-full bg-gray-900/50 p-2 rounded-md text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="e.g., 'Launch a new personal website'">
+                            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 transition-all text-white font-semibold px-4 py-2 rounded-lg">Generate List</button>
+                            <div id="todo-result" class="utility-card-result hidden relative"></div>
+                        </form>
+                    </div>
+                    <!-- Time Management Planner -->
+                    <div class="card p-6 rounded-lg">
+                        <form id="time-form">
+                            <h3 class="text-xl font-bold mb-2 flex items-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-clock mr-2 text-cyan-400"><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h5"/><path d="M17.5 17.5 16 16.25V14"/><path d="M22 16a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z"/></svg>Time Management Plan</h3>
+                            <p class="text-sm text-gray-400 mb-4">List your tasks and timeframe for a structured plan.</p>
+                            <textarea id="time-input" rows="5" class="w-full bg-gray-900/50 p-2 rounded-md text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-cyan-500" placeholder="e.g., 'Tasks: write blog post, design mockup, reply to emails. Timeframe: Today'"></textarea>
+                            <button type="submit" class="w-full bg-cyan-600 hover:bg-cyan-700 transition-all text-white font-semibold px-4 py-2 rounded-lg">Create Plan</button>
+                            <div id="time-result" class="utility-card-result hidden relative"></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Skill Development & Project Hub -->
+            <div>
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold">Skill Development & Project Hub</h2>
+                    <p class="text-gray-400">Interactive tools to learn, build, and debug.</p>
+                </div>
+                <div class="grid md:grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- AI Learning Companion -->
+                    <div class="card p-6 rounded-lg">
+                        <form id="tutor-form">
+                            <h3 class="text-xl font-bold mb-2 flex items-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-graduation-cap mr-2 text-blue-400"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.084a1 1 0 0 0 0 1.838l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12v5a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-5"/></svg>AI Learning Companion</h3>
+                            <p class="text-sm text-gray-400 mb-4">Ask for simple explanations on complex topics.</p>
+                            <input type="text" id="tutor-input" class="w-full bg-gray-900/50 p-2 rounded-md text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="e.g., 'Explain OOP in Python'">
+                            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 transition-all text-white font-semibold px-4 py-2 rounded-lg">Explain Concept</button>
+                            <div id="tutor-result" class="utility-card-result hidden relative"></div>
+                        </form>
+                    </div>
+                    <!-- Project Idea Deconstructor -->
+                    <div class="card p-6 rounded-lg">
+                        <form id="project-form">
+                            <h3 class="text-xl font-bold mb-2 flex items-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-construction mr-2 text-yellow-400"><rect x="2" y="6" width="20" height="8" rx="1"/><path d="M17 14v7"/><path d="M7 14v7"/><path d="M17 3v3"/><path d="M7 3v3"/><path d="M12 14v7"/></svg>Project Deconstructor</h3>
+                            <p class="text-sm text-gray-400 mb-4">Break down a project idea into actionable steps.</p>
+                            <input type="text" id="project-input" class="w-full bg-gray-900/50 p-2 rounded-md text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-yellow-500" placeholder="e.g., 'Build a simple weather app'">
+                            <button type="submit" class="w-full bg-yellow-600 hover:bg-yellow-700 transition-all text-white font-semibold px-4 py-2 rounded-lg">Deconstruct</button>
+                            <div id="project-result" class="utility-card-result hidden relative"></div>
+                        </form>
+                    </div>
+                    <!-- Code Explainer & Debugger -->
+                    <div class="card p-6 rounded-lg">
+                        <form id="code-form">
+                            <h3 class="text-xl font-bold mb-2 flex items-center"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bug-play mr-2 text-red-400"><path d="M15.116 14.326a.5.5 0 0 1 .554.85l-4.25 2.5a.5.5 0 0 1-.554-.85l4.25-2.5z"/><path d="M12 20v-4"/><path d="M12 4v4"/><path d="m15 12 3-3"/><path d="m6 9 3 3"/><path d="m9 12-3 3"/><path d="m18 9-3 3"/><path d="M20 8h-4"/><path d="M4 8h4"/><path d="M20 16h-4"/><path d="M4 16h4"/></svg>Code Explainer</h3>
+                            <p class="text-sm text-gray-400 mb-4">Paste code to get an explanation or find bugs.</p>
+                            <textarea id="code-input" rows="5" class="w-full bg-gray-900/50 p-2 rounded-md text-sm mb-4 font-mono focus:outline-none focus:ring-2 focus:ring-red-500" placeholder="Paste your code here..."></textarea>
+                            <button type="submit" class="w-full bg-red-600 hover:bg-red-700 transition-all text-white font-semibold px-4 py-2 rounded-lg">Analyze Code</button>
+                            <div id="code-result" class="utility-card-result hidden relative"></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Founder Section -->
+        <section class="py-16">
+            <div class="max-w-xl mx-auto card rounded-lg p-6 text-center animate-fade-in" x-data="{ open: false }">
+                <div @click="open = !open" class="cursor-pointer">
+                    <div class="flex justify-center items-center">
+                        <h2 class="text-xl font-bold">A Message from the Founder</h2>
+                        <svg class="w-5 h-5 ml-2 transition-transform" :class="{ 'rotate-180': open }" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                </div>
+
+                <div x-show="open" x-transition class="mt-6 border-t border-gray-700 pt-6">
+                    <p class="text-2xl font-semibold text-blue-400 mb-4">Welcome!</p>
+                    <img src="https://image2url.com/images/1758531489936-7020a612-e8c8-479c-8ce4-6df4f7911e5c.jpg" alt="Founder Lucky" class="w-24 h-24 rounded-full mx-auto mb-4 border-2 border-blue-500 shadow-lg">
+                    <h3 class="text-xl font-bold text-white">Lucky</h3>
+                    <blockquote class="text-gray-300 italic mt-4 max-w-md mx-auto">
+                        "Do everything you have to do, but not with greed, not with ego, not with lust, not with envy but with love, compassion, humility and devotion..."
+                    </blockquote>
+                    <p class="text-xs text-gray-600 mt-8">Pathfinder AI - Version 1.0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center py-12 mt-8">
+            <p class="font-bold text-lg text-white">Pathfinder AI</p>
+            <p class="text-gray-400"> proudly Made in India</p>
+            <p class="text-gray-500 text-sm mt-2">Let's be ready to create.</p>
+        </footer>
+    </div>
+    
+    <!-- News Modal -->
+    <div id="news-modal" class="fixed inset-0 z-50 hidden p-4 md:p-8 animate-fade-in">
+        <div class="w-full h-full max-w-4xl mx-auto card rounded-lg flex flex-col">
+            <div class="flex justify-between items-center p-4 border-b border-gray-700">
+                <h2 class="text-2xl font-bold">India News Hub</h2>
+                <button id="close-news-modal" class="text-gray-400 hover:text-white">&times;</button>
+            </div>
+            <div class="flex-shrink-0 p-4 border-b border-gray-700">
+                <div id="news-tabs" class="flex space-x-2">
+                     <button class="news-tab px-4 py-2 rounded-md text-sm font-semibold transition-colors active" data-category="Top Stories">Top Stories</button>
+                     <button class="news-tab px-4 py-2 rounded-md text-sm font-semibold transition-colors" data-category="Technology">Technology</button>
+                     <button class="news-tab px-4 py-2 rounded-md text-sm font-semibold transition-colors" data-category="Business">Business</button>
+                     <button class="news-tab px-4 py-2 rounded-md text-sm font-semibold transition-colors" data-category="Sports">Sports</button>
+                </div>
+            </div>
+            <div id="news-content-area" class="flex-grow p-4 overflow-y-auto">
+                <!-- News articles will be injected here -->
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // --- Main App Variables ---
+        const form = document.getElementById('career-form');
+        const input = document.getElementById('career-input');
+        const resultsContainer = document.getElementById('results-container');
+        const loader = document.getElementById('loader');
+        const generateBtn = document.getElementById('generate-btn');
+        const examplePromptsContainer = document.getElementById('example-prompts');
+        
+        // --- Career Toolkit Variables ---
+        const resumeForm = document.getElementById('resume-form');
+        const resumeInput = document.getElementById('resume-input');
+        const resumeResult = document.getElementById('resume-result');
+        const interviewForm = document.getElementById('interview-form');
+        const interviewInput = document.getElementById('interview-input');
+        const interviewResult = document.getElementById('interview-result');
+        const letterForm = document.getElementById('letter-form');
+        const letterInput = document.getElementById('letter-input');
+        const letterResult = document.getElementById('letter-result');
+        const profileForm = document.getElementById('profile-form');
+        const profileInput = document.getElementById('profile-input');
+        const profileResult = document.getElementById('profile-result');
+
+        // --- Content Creation Toolkit Variables ---
+        const ideaForm = document.getElementById('idea-form');
+        const ideaInput = document.getElementById('idea-input');
+        const ideaResult = document.getElementById('idea-result');
+        const blogForm = document.getElementById('blog-form');
+        const blogInput = document.getElementById('blog-input');
+        const blogResult = document.getElementById('blog-result');
+        const socialForm = document.getElementById('social-form');
+        const socialInput = document.getElementById('social-input');
+        const socialPlatform = document.getElementById('social-platform');
+        const socialResult = document.getElementById('social-result');
+
+        // --- Productivity Toolkit Variables ---
+        const todoForm = document.getElementById('todo-form');
+        const todoInput = document.getElementById('todo-input');
+        const todoResult = document.getElementById('todo-result');
+        const timeForm = document.getElementById('time-form');
+        const timeInput = document.getElementById('time-input');
+        const timeResult = document.getElementById('time-result');
+        
+        // --- Skill Development Hub Variables ---
+        const tutorForm = document.getElementById('tutor-form');
+        const tutorInput = document.getElementById('tutor-input');
+        const tutorResult = document.getElementById('tutor-result');
+        const projectForm = document.getElementById('project-form');
+        const projectInput = document.getElementById('project-input');
+        const projectResult = document.getElementById('project-result');
+        const codeForm = document.getElementById('code-form');
+        const codeInput = document.getElementById('code-input');
+        const codeResult = document.getElementById('code-result');
+
+        // --- News Feature Variables ---
+        const openNewsModalBtn = document.getElementById('open-news-modal');
+        const closeNewsModalBtn = document.getElementById('close-news-modal');
+        const newsModal = document.getElementById('news-modal');
+        const newsTickerContent = document.getElementById('news-ticker-content');
+        const newsContentArea = document.getElementById('news-content-area');
+        const newsTabs = document.getElementById('news-tabs');
+        const currentDateEl = document.getElementById('current-date');
+        let newsCache = {};
+        
+        // --- Internship Finder Variables ---
+        const internshipForm = document.getElementById('internship-form');
+        const internshipSkills = document.getElementById('internship-skills');
+        const internshipExperience = document.getElementById('internship-experience');
+        const internshipLocation = document.getElementById('internship-location');
+        const internshipResults = document.getElementById('internship-results');
+        
+        // --- Field Explorer Variables ---
+        const fieldExplorerForm = document.getElementById('field-explorer-form');
+        const fieldExplorerInput = document.getElementById('field-explorer-input');
+        const fieldExplorerResults = document.getElementById('field-explorer-results');
+        
+        // --- Inspiration Quote Variables ---
+        const inspirationQuoteContainer = document.getElementById('inspiration-quote-container');
+
+
+        const apiKey = "AIzaSyC8VeZJOQlUiKKW9iMyw4NdTcMANaIa6Tc";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+        const exampleQueries = [
+            "Become a data scientist in India",
+            "Get a job in cybersecurity",
+            "Learn UI/UX design from scratch",
+            "Start a career in digital marketing"
+        ];
+
+        // --- Populate Example Prompts ---
+        exampleQueries.forEach(query => {
+            const button = document.createElement('button');
+            button.textContent = query;
+            button.className = "bg-gray-800/50 hover:bg-gray-700/70 text-gray-300 px-3 py-1 rounded-full transition-colors";
+            button.onclick = () => {
+                input.value = query;
+                form.dispatchEvent(new Event('submit', { cancelable: true }));
+            };
+            examplePromptsContainer.appendChild(button);
+        });
+        
+        // --- Copy to Clipboard Helper ---
+        function addCopyToClipboard(element, textContent) {
+            const copyBtn = document.createElement('button');
+            copyBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`;
+            copyBtn.className = 'copy-btn';
+            copyBtn.onclick = () => {
+                 const textarea = document.createElement('textarea');
+                 textarea.value = textContent;
+                 document.body.appendChild(textarea);
+                 textarea.select();
+                 document.execCommand('copy');
+                 document.body.removeChild(textarea);
+                 copyBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check"><path d="M20 6 9 17l-5-5"/></svg>`;
+                 setTimeout(() => {
+                    copyBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`;
+                 }, 2000);
+            };
+            element.appendChild(copyBtn);
+        }
+
+        // --- Main Roadmap Generation Logic ---
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const userQuery = input.value.trim();
+            if (!userQuery) {
+                displayError("Please enter a career goal.");
+                return;
+            }
+            
+            resultsContainer.scrollIntoView({ behavior: 'smooth' });
+            loader.classList.remove('hidden');
+            loader.classList.add('flex');
+            resultsContainer.innerHTML = '';
+            generateBtn.disabled = true;
+            generateBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+            try {
+                const systemPrompt = `You are 'Pathfinder', an expert career and education counselor. Your goal is to provide clear, encouraging, and comprehensive roadmaps. You MUST respond ONLY with a valid JSON object. Do not include any explanation or text before or after the JSON. The JSON object must follow this exact structure: { "goal_title": "string", "short_summary": "string", "step_by_step_roadmap": [ { "step": "number", "title": "string", "details": "string", "duration": "string" } ], "required_skills": { "technical": ["string"], "soft": ["string"] }, "learning_resources": { "online_courses": [{ "name": "string", "platform": "string" }], "books": [{ "title": "string", "author": "string" }], "communities": [{ "name": "string", "type": "string" }] }, "career_outlook": { "common_roles": ["string"], "salary_expectations": "string", "future_growth": "string" } }`;
+                const payload = {
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    generationConfig: { responseMimeType: "application/json" }
+                };
+                const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                if (!response.ok) throw new Error(`API error: ${response.status}`);
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    const roadmapData = JSON.parse(candidate.content.parts[0].text);
+                    displayResults(roadmapData);
+                } else { throw new Error("Invalid API response structure."); }
+            } catch (error) {
+                console.error("Error fetching roadmap:", error);
+                displayError(error.message);
+            } finally {
+                loader.classList.add('hidden');
+                loader.classList.remove('flex');
+                generateBtn.disabled = false;
+                generateBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        });
+        
+        // --- Generic AI Utility API Caller (for TEXT responses) ---
+        async function handleUtility(event, formElement, inputElement, resultElement, systemPrompt, displayCallback) {
+            event.preventDefault();
+            let query = inputElement.value.trim();
+            if (!query) return;
+            
+            if (formElement.id === 'social-form') {
+                 query = `Platform: ${socialPlatform.value}\nMessage: ${query}`;
+            }
+
+            const button = formElement.querySelector('button');
+            resultElement.classList.remove('hidden');
+            resultElement.innerHTML = '<p class="text-center">Generating...</p>';
+            button.disabled = true;
+            button.classList.add('opacity-50');
+
+            try {
+                 const payload = {
+                    contents: [{ parts: [{ text: query }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] }
+                };
+                const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                if (!response.ok) throw new Error(`API error: ${response.status}`);
+                const result = await response.json();
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                if(text) {
+                    displayCallback(text, resultElement);
+                } else {
+                    throw new Error("Could not extract text from API response.");
+                }
+            } catch (error) {
+                resultElement.innerHTML = `<p class="text-red-400">Error: ${error.message}</p>`;
+            } finally {
+                button.disabled = false;
+                button.classList.remove('opacity-50');
+            }
+        }
+        
+        // --- Generic AI Utility API Caller (for JSON responses) ---
+        async function handleJsonUtility(event, formElement, inputElement, resultElement, systemPrompt, displayCallback) {
+            event.preventDefault();
+            const query = inputElement.value.trim();
+            if (!query) return;
+
+            const button = formElement.querySelector('button');
+            resultElement.classList.remove('hidden');
+            resultElement.innerHTML = '<p class="text-center">Generating...</p>';
+            button.disabled = true;
+            button.classList.add('opacity-50');
+
+            try {
+                const payload = {
+                    contents: [{ parts: [{ text: query }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    generationConfig: { responseMimeType: "application/json" }
+                };
+                const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                if (!response.ok) throw new Error(`API error: ${response.status}`);
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+                 if (candidate && candidate.content?.parts?.[0]?.text) {
+                    const data = JSON.parse(candidate.content.parts[0].text);
+                    displayCallback(data, resultElement);
+                } else { throw new Error("Invalid API response structure."); }
+            } catch (error) {
+                resultElement.innerHTML = `<p class="text-red-400">Error: ${error.message}</p>`;
+            } finally {
+                button.disabled = false;
+                button.classList.remove('opacity-50');
+            }
+        }
+        
+        // --- Display Functions for each Tool ---
+        function displayResumeResult(text, element) {
+            const sections = { 'Core Technical Skills': [], 'Software & Tools': [], 'Key Soft Skills & Competencies': [] };
+            let currentSection = null;
+            text.split('\n').forEach(line => {
+                const trimmedLine = line.trim();
+                if (trimmedLine.includes('Core Technical Skills')) currentSection = 'Core Technical Skills';
+                else if (trimmedLine.includes('Software & Tools')) currentSection = 'Software & Tools';
+                else if (trimmedLine.includes('Key Soft Skills & Competencies')) currentSection = 'Key Soft Skills & Competencies';
+                else if (currentSection && (trimmedLine.startsWith('-') || trimmedLine.startsWith('*'))) {
+                    sections[currentSection].push(trimmedLine.substring(1).trim());
+                }
+            });
+            element.innerHTML = `
+                <div class="text-left space-y-3">
+                    ${Object.keys(sections).map(key => `
+                        <div>
+                            <h4 class="font-bold text-green-400 mb-2">${key}</h4>
+                            <div class="flex flex-wrap gap-2">
+                                ${sections[key].length > 0 ? sections[key].map(skill => `<span class="bg-gray-700 text-gray-200 text-xs font-medium px-2.5 py-1 rounded-full">${skill}</span>`).join('') : '<p class="text-gray-400 text-sm">None found.</p>'}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>`;
+        }
+        
+        function displayInterviewResult(text, element) {
+            element.innerHTML = `<div class="text-left space-y-4">${text
+                .replace(/### (.*?):/g, '<h4 class="font-bold text-yellow-400 mt-2">$1</h4>')
+                .replace(/\d+\. \*\*(.*?)\*\*/g, '<p class="font-semibold text-white mt-1">$1</p>')
+                .replace(/_\(Why: (.*?)\)_/g, '<p class="text-gray-400 text-xs italic">Why they ask: $1</p>')
+                .split('\n').join('')
+            }</div>`;
+        }
+
+        function displayLetterResult(text, element) {
+            element.style.whiteSpace = 'normal';
+            element.innerHTML = `<div class="text-left space-y-4">${text.split('\n\n').map(p => `<p>${p}</p>`).join('')}</div>`;
+            addCopyToClipboard(element, text);
+        }
+
+        function displayIdeaResult(text, element) {
+            element.innerHTML = `<div class="text-left space-y-2">${text
+                .replace(/\d+\. \*\*(.*?)\*\*/g, '<p class="font-semibold text-white mt-1">$1</p>')
+                .replace(/_Hook: (.*?)_/g, '<p class="text-gray-400 text-sm italic pl-4">- $1</p>')
+                .split('\n').join('')
+            }</div>`;
+        }
+
+        function displayBlogResult(text, element) {
+            element.style.whiteSpace = 'normal';
+             element.innerHTML = `<div class="text-left space-y-2">${text
+                .replace(/# (.*)/g, '<h3 class="font-bold text-rose-400">$1</h3>')
+                .replace(/### (.*)/g, '<h4 class="font-semibold text-white mt-3">$1</h4>')
+                .replace(/\* (.*)/g, '<li class="ml-4 list-disc text-gray-300">$1</li>')
+                .split('\n').join('<br>')
+             }</div>`;
+        }
+
+        function displaySocialResult(text, element) {
+            element.style.whiteSpace = 'normal';
+            element.innerHTML = `<div class="text-left">${text.replace(/(#[a-zA-Z0-9_]+)/g, '<span class="text-teal-400">$1</span>').split('\n').join('<br>')}</div>`;
+            addCopyToClipboard(element, text);
+        }
+        
+        function displayProfileResult(data, element) {
+            element.innerHTML = `
+                <div class="text-left">
+                    <h4 class="font-bold text-sky-400">Headline</h4>
+                    <p class="mb-3 p-2 bg-black/20 rounded">${data.headline || ''}</p>
+                    <h4 class="font-bold text-sky-400">Summary</h4>
+                    <p class="mb-3 p-2 bg-black/20 rounded">${data.summary || ''}</p>
+                    <h4 class="font-bold text-sky-400">Key Skills</h4>
+                    <div class="flex flex-wrap gap-2 mt-1">${(data.skills_list || []).map(skill => `<span class="bg-gray-700 text-gray-200 text-xs font-medium px-2.5 py-1 rounded-full">${skill}</span>`).join('')}</div>
+                </div>`;
+            addCopyToClipboard(element, `Headline: ${data.headline}\n\nSummary: ${data.summary}`);
+        }
+
+        function displayTodoListResult(data, element) {
+             element.innerHTML = `<div class="text-left space-y-3">
+                ${(data.categories || []).map(cat => `
+                    <div>
+                        <h4 class="font-bold text-indigo-400 mb-2">${cat.category}</h4>
+                        <ul class="space-y-1">
+                            ${(cat.tasks || []).map(task => `<li class="flex items-start"><span class="mr-2 text-indigo-400">&#10003;</span><span class="text-gray-300">${task}</span></li>`).join('')}
+                        </ul>
+                    </div>
+                `).join('')}
+             </div>`;
+        }
+        
+        function displayTimeManagementResult(data, element) {
+            element.innerHTML = `<div class="text-left space-y-3">
+                ${(data.schedule || []).map(block => `
+                    <div>
+                        <h4 class="font-bold text-cyan-400 mb-2 flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock mr-2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            ${block.time_block} (${block.duration})
+                        </h4>
+                        <p class="text-gray-300 pl-6">${block.task}</p>
+                        <p class="text-gray-400 text-xs italic pl-6">${block.focus}</p>
+                    </div>
+                `).join('')}
+            </div>`;
+        }
+
+        function displayTutorResult(text, element) {
+            element.style.whiteSpace = 'normal';
+            element.innerHTML = `<div class="text-left space-y-2">${text
+                .replace(/### (.*)/g, '<h4 class="font-bold text-blue-400 mt-3">$1</h4>')
+                .replace(/```(.*)\n([\s\S]*?)```/g, '<pre class="bg-gray-900/70 p-2 rounded-md text-sm font-mono mt-2 whitespace-pre-wrap"><code>$2</code></pre>')
+                .replace(/\* \*\*(.*?)\*\*/g, '<li class="ml-4 list-disc font-semibold text-white">$1</li>')
+                .replace(/\* (.*)/g, '<li class="ml-4 list-disc text-gray-300">$1</li>')
+                .split('\n').join('<br>')
+             }</div>`;
+        }
+        
+        function displayProjectResult(data, element) {
+            element.innerHTML = `<div class="text-left space-y-4">
+                <div>
+                    <h4 class="font-bold text-yellow-400 mb-1">Tech Stack</h4>
+                    <div class="flex flex-wrap gap-2">${(data.tech_stack || []).map(tech => `<span class="bg-gray-700 text-gray-200 text-xs font-medium px-2.5 py-1 rounded-full">${tech}</span>`).join('')}</div>
+                </div>
+                <div>
+                    <h4 class="font-bold text-yellow-400 mb-2">Core Features</h4>
+                    <ul class="space-y-1">${(data.features || []).map(feature => `<li class="flex items-start"><span class="mr-2 text-yellow-400">&#10003;</span><span class="text-gray-300">${feature}</span></li>`).join('')}</ul>
+                </div>
+                 <div>
+                    <h4 class="font-bold text-yellow-400 mb-2">Development Steps</h4>
+                     <ol class="list-decimal list-inside space-y-1 text-gray-300">${(data.steps || []).map(step => `<li>${step}</li>`).join('')}</ol>
+                </div>
+            </div>`;
+        }
+
+        function displayCodeResult(data, element) {
+            element.style.whiteSpace = 'normal';
+            element.innerHTML = `<div class="text-left space-y-4">
+                <div>
+                    <h4 class="font-bold text-red-400 mb-2">Explanation</h4>
+                    <p class="text-gray-300">${data.explanation || "No explanation provided."}</p>
+                </div>
+                ${data.bug_found ? `
+                <div>
+                    <h4 class="font-bold text-red-400 mb-2">Bug Analysis</h4>
+                    <p class="text-gray-300">${data.bug_analysis || ""}</p>
+                    <h4 class="font-bold text-green-400 mt-3 mb-2">Suggested Fix</h4>
+                    <pre class="bg-gray-900/70 p-2 rounded-md text-sm font-mono whitespace-pre-wrap"><code>${data.suggested_fix || ""}</code></pre>
+                </div>
+                ` : '<p class="text-green-400 font-semibold">No bugs were found in the code.</p>'}
+            </div>`;
+        }
+        
+        function displayFieldExplorerResult(data, element) {
+            element.innerHTML = `
+                <div class="card rounded-lg p-6 mt-8 animate-fade-in text-left space-y-6">
+                    <div>
+                        <h3 class="text-xl font-bold text-purple-400 mb-2">Global & Indian Trends</h3>
+                        <p class="text-gray-300"><strong class="text-white">Globally:</strong> ${data.global_trends}</p>
+                        <p class="text-gray-300 mt-1"><strong class="text-white">In India:</strong> ${data.india_trends}</p>
+                    </div>
+                     <div>
+                        <h3 class="text-xl font-bold text-purple-400 mb-2">Career & Salary</h3>
+                        <p class="text-gray-300"><strong class="text-white">High-Paying Roles:</strong> ${data.high_paying_roles.join(', ')}</p>
+                        <p class="text-gray-300 mt-1"><strong class="text-white">Expected Salary (India):</strong> ${data.salary_expectations}</p>
+                    </div>
+                     <div>
+                        <h3 class="text-xl font-bold text-purple-400 mb-2">Future Outlook</h3>
+                        <p class="text-gray-300">${data.future_outlook}</p>
+                    </div>
+                    <blockquote class="border-l-4 border-purple-500 pl-4 italic text-gray-300">
+                        ${data.motivational_quote}
+                    </blockquote>
+                </div>
+            `;
+        }
+
+        // --- Event Listeners for Utility Tools ---
+        resumeForm.addEventListener('submit', (e) => handleUtility(e, e.target, resumeInput, resumeResult, "You are an expert ATS analyst. Analyze the job description and extract crucial keywords. Classify them into 'Core Technical Skills', 'Software & Tools', and 'Key Soft Skills & Competencies'. Provide a comprehensive list for each.", displayResumeResult));
+        interviewForm.addEventListener('submit', (e) => handleUtility(e, e.target, interviewInput, interviewResult, "You are a top-tier hiring manager. For the job title, generate 7 insightful interview questions. Categorize them using markdown '### Category:'. For each question, provide the question in bold markdown '**Question**' and explain the interviewer's intent in italics '_Why: ..._'.", displayInterviewResult));
+        letterForm.addEventListener('submit', (e) => handleUtility(e, e.target, letterInput, letterResult, "You are a professional career coach. Write a compelling, concise, professional three-paragraph cover letter based on the provided job description and skills. Ensure the tone is confident and impactful.", displayLetterResult));
+        profileForm.addEventListener('submit', (e) => handleJsonUtility(e, e.target, profileInput, profileResult, `You are a professional branding expert. A user provided their skills, experience, and desired tone. Generate a compelling professional profile. You MUST respond ONLY with a valid JSON object. Do not include text before or after it. The structure must be: { "headline": "string", "summary": "string", "skills_list": ["string"] }`, displayProfileResult));
+        
+        ideaForm.addEventListener('submit', (e) => handleUtility(e, e.target, ideaInput, ideaResult, "You are a creative strategist. For the given topic, generate 5 unique and engaging ideas. For each idea, provide the idea in bold markdown '**Idea**' and a brief, compelling angle in italics '_Hook: ..._'.", displayIdeaResult));
+        blogForm.addEventListener('submit', (e) => handleUtility(e, e.target, blogInput, blogResult, "You are a senior content editor. Create a detailed blog post outline from the title. Use a main markdown heading '# Title' for the title, and '### Section' for main points, with bullet points '*' for sub-topics.", displayBlogResult));
+        socialForm.addEventListener('submit', (e) => handleUtility(e, e.target, socialInput, socialResult, "You are a viral social media marketing expert. Write an engaging post based on the user's message and platform. Optimize for that platform and include 3-5 relevant, trending hashtags.", displaySocialResult));
+
+        todoForm.addEventListener('submit', (e) => handleJsonUtility(e, e.target, todoInput, todoResult, `You are a productivity master. Analyze the user's goal and break it down into a prioritized to-do list. You MUST respond ONLY with a valid JSON object. The structure must be: { "categories": [ { "category": "High Priority", "tasks": ["string"] }, { "category": "Medium Priority", "tasks": ["string"] }, { "category": "Optional/Later", "tasks": ["string"] } ] }`, displayTodoListResult));
+        timeForm.addEventListener('submit', (e) => handleJsonUtility(e, e.target, timeInput, timeResult, `You are an efficiency coach. Create a prioritized time management plan from the user's tasks and timeframe. You MUST respond ONLY with a valid JSON object. The structure must be: { "schedule": [ { "time_block": "Morning Focus", "duration": "string", "task": "string", "focus": "string" } ] }`, displayTimeManagementResult));
+
+        tutorForm.addEventListener('submit', (e) => handleUtility(e, e.target, tutorInput, tutorResult, "You are an AI Learning Companion. Explain the user's topic like they are a beginner. Use simple terms, analogies, and markdown for structure, including code blocks (```) for examples if applicable.", displayTutorResult));
+        projectForm.addEventListener('submit', (e) => handleJsonUtility(e, e.target, projectInput, projectResult, `You are a 10x software engineer. Deconstruct the user's project idea into a plan. You MUST respond ONLY with a valid JSON object. The structure must be: { "tech_stack": ["string"], "features": ["string"], "steps": ["string"] }`, displayProjectResult));
+        codeForm.addEventListener('submit', (e) => handleJsonUtility(e, e.target, codeInput, codeResult, `You are a senior software developer and code debugger. Analyze the user's code. Explain what it does. If there's a bug, identify it, explain the problem, and suggest a fix. You MUST respond ONLY with a valid JSON object. The structure must be: { "explanation": "string", "bug_found": boolean, "bug_analysis": "string | null", "suggested_fix": "string | null" }`, displayCodeResult));
+        
+        fieldExplorerForm.addEventListener('submit', (e) => handleJsonUtility(e, e.target, fieldExplorerInput, fieldExplorerResults, `You are an expert industry analyst. Provide a detailed analysis of the user's specified field. You MUST respond ONLY with a valid JSON object. The structure must be: { "global_trends": "string", "india_trends": "string", "high_paying_roles": ["string"], "salary_expectations": "string", "future_outlook": "string", "motivational_quote": "string" }`, displayFieldExplorerResult));
+
+        
+        // --- Internship Finder Logic ---
+        internshipForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const query = `Find internships in India for a ${internshipExperience.value} candidate with skills in ${internshipSkills.value}, focusing on the ${internshipLocation.value} area.`;
+            internshipResults.innerHTML = '<p class="text-center text-gray-400">Searching for internships...</p>';
+            
+            try {
+                const systemPrompt = `You are an AI Career Counselor specializing in internships in India. Based on user's skills, experience, and location, find 4-5 relevant, currently open (or very recent) internships. You MUST respond ONLY with a valid JSON object. The structure must be: { "internships": [ { "role": "string", "company": "string", "location": "string", "stipend": "string", "responsibilities": ["string"], "required_documents": ["string"], "application_instructions": ["string"], "tips": ["string"] } ] }`;
+                const payload = {
+                    contents: [{ parts: [{ text: query }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    generationConfig: { responseMimeType: "application/json" }
+                };
+
+                const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                if (!response.ok) throw new Error(`API error: ${response.status}`);
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    const data = JSON.parse(candidate.content.parts[0].text);
+                    displayInternshipResults(data.internships);
+                } else {
+                    throw new Error("Could not find internship data.");
+                }
+
+            } catch (error) {
+                internshipResults.innerHTML = `<p class="text-center text-red-400">Error: ${error.message}</p>`;
+            }
+        });
+
+        function displayInternshipResults(internships) {
+            if (!internships || internships.length === 0) {
+                internshipResults.innerHTML = '<p class="text-center text-gray-400">No matching internships found. Try broadening your search.</p>';
+                return;
+            }
+
+            internshipResults.innerHTML = internships.map((intern, index) => `
+                <div class="card rounded-lg mb-4 animate-fade-in" x-data="{ open: false }">
+                    <button @click="open = !open" class="w-full p-4 text-left flex justify-between items-center">
+                        <div>
+                            <h3 class="font-bold text-lg text-white">${intern.role}</h3>
+                            <p class="text-sm text-gray-300">${intern.company}</p>
+                        </div>
+                        <div class="text-right">
+                             <p class="text-sm font-semibold text-green-400">${intern.stipend}</p>
+                             <p class="text-xs text-gray-400">${intern.location}</p>
+                        </div>
+                    </button>
+                    <div x-show="open" x-transition class="p-4 border-t border-gray-700 text-sm">
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-bold text-teal-400 mb-2">Key Responsibilities</h4>
+                                <ul class="list-disc pl-5 space-y-1 text-gray-300">${(intern.responsibilities || []).map(r => `<li>${r}</li>`).join('')}</ul>
+                            </div>
+                             <div>
+                                <h4 class="font-bold text-teal-400 mb-2">Application Guide</h4>
+                                <ol class="list-decimal pl-5 space-y-1 text-gray-300">${(intern.application_guide || []).map(g => `<li>${g}</li>`).join('')}</ol>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-teal-400 mb-2">Required Documents</h4>
+                                <ul class="list-disc pl-5 space-y-1 text-gray-300">${(intern.required_documents || []).map(d => `<li>${d}</li>`).join('')}</ul>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-teal-400 mb-2">Tips to Stand Out</h4>
+                                <ul class="list-disc pl-5 space-y-1 text-gray-300">${(intern.tips || []).map(t => `<li>${t}</li>`).join('')}</ul>
+                            </div>
+                        </div>
+                        <div class="mt-6 bg-gray-900/50 p-3 rounded-md">
+                             <h4 class="font-bold text-teal-400 mb-2">How to Apply</h4>
+                             <ol class="list-decimal pl-5 space-y-1 text-gray-300">${(intern.application_instructions || ["No specific instructions provided. It's recommended to visit the company's official careers page."]).map(i => `<li>${i}</li>`).join('')}</ol>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+        }
+
+        // --- News Feature Logic ---
+        function displayDate(){
+            const today = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            currentDateEl.textContent = today.toLocaleDateString('en-US', options);
+        }
+        
+        async function fetchAndDisplayNews(category, isInitialLoad = false) {
+            const contentElement = isInitialLoad ? newsTickerContent : newsContentArea;
+            contentElement.innerHTML = `<div class="w-full text-center p-8 text-gray-400">Fetching ${category} news...</div>`;
+
+            if (newsCache[category]) {
+                renderNews(newsCache[category], category, isInitialLoad);
+                return;
+            }
+
+            try {
+                const systemPrompt = `You are a news aggregator. Fetch the top 7 latest news headlines for the '${category}' category in India. You MUST respond ONLY with a valid JSON object. The structure must be: { "articles": [ { "headline": "string", "summary": "string", "source": "string" } ] }`;
+                const payload = {
+                    contents: [{ parts: [{ text: `Top 7 ${category} news in India` }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    generationConfig: { responseMimeType: "application/json" }
+                };
+                const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                if (!response.ok) throw new Error(`API error: ${response.status}`);
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    const newsData = JSON.parse(candidate.content.parts[0].text);
+                    newsCache[category] = newsData;
+                    renderNews(newsData, category, isInitialLoad);
+                } else {
+                    throw new Error("Invalid news API response.");
+                }
+            } catch (error) {
+                console.error(`Error fetching news for ${category}:`, error);
+                contentElement.innerHTML = `<div class="w-full text-center p-8 text-red-400">Could not fetch news.</div>`;
+            }
+        }
+
+        function renderNews(newsData, category, isTicker) {
+            if (isTicker) {
+                const articles = newsData.articles || [];
+                // Duplicate content for smooth infinite scroll
+                const tickerHtml = [...articles, ...articles].map(article => `
+                    <div class="news-ticker-item px-6">
+                        <span class="font-semibold text-white">${article.headline}</span>
+                        <span class="text-gray-400"> - ${article.summary}</span>
+                    </div>
+                `).join('');
+                newsTickerContent.innerHTML = tickerHtml;
+                // Also populate the modal's first tab
+                renderNews(newsData, category, false);
+            } else {
+                 newsContentArea.innerHTML = `<div class="space-y-4">
+                    ${(newsData.articles || []).map(article => `
+                        <div class="card p-4 rounded-lg">
+                            <h3 class="font-bold text-lg">${article.headline}</h3>
+                            <p class="text-gray-300 text-sm mt-1">${article.summary}</p>
+                            <p class="text-xs text-gray-500 mt-2">Source: ${article.source}</p>
+                        </div>
+                    `).join('')}
+                 </div>`;
+            }
+        }
+        
+        openNewsModalBtn.addEventListener('click', () => newsModal.classList.remove('hidden'));
+        closeNewsModalBtn.addEventListener('click', () => newsModal.classList.add('hidden'));
+        newsTabs.addEventListener('click', (e) => {
+            if (e.target.matches('.news-tab')) {
+                newsTabs.querySelector('.active').classList.remove('active');
+                e.target.classList.add('active');
+                const category = e.target.dataset.category;
+                fetchAndDisplayNews(category);
+            }
+        });
+        
+        // --- Inspiration Quote Logic ---
+        async function fetchAndDisplayInspirationQuote() {
+            try {
+                 const systemPrompt = `You are an AI curator of wisdom. Provide one single, beautiful, and profound motivational quote. The quote must be concise and ideally under 150 characters. Source it from a diverse range of global figures, Indian authors, poets, noble books, or ancient texts like the Bhagavad Gita or the words of Chanakya. Do not repeat quotes. You MUST respond ONLY with a valid JSON object. The structure must be: { "quote": "string", "author": "string" }`;
+                 const payload = {
+                    contents: [{ parts: [{ text: "Give me one inspirational quote." }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    generationConfig: { responseMimeType: "application/json" }
+                };
+                const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                if (!response.ok) return; // Fail silently
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    const data = JSON.parse(candidate.content.parts[0].text);
+                    inspirationQuoteContainer.style.opacity = 0;
+                    setTimeout(() => {
+                        inspirationQuoteContainer.innerHTML = `
+                            <p class="text-xs italic text-gray-300">"${data.quote}"</p>
+                            <p class="text-xs font-semibold text-gray-500 mt-1">- ${data.author}</p>
+                        `;
+                        inspirationQuoteContainer.style.opacity = 1;
+                    }, 500);
+                }
+            } catch(e) {
+                console.error("Could not fetch quote:", e);
+                // Don't show an error, just fail silently.
+            }
+        }
+
+
+        // --- Initial Load ---
+        document.addEventListener('DOMContentLoaded', () => {
+            displayDate();
+            fetchAndDisplayNews('Top Stories', true);
+            fetchAndDisplayInspirationQuote();
+            setInterval(fetchAndDisplayInspirationQuote, 60000); // Fetch new quote every minute
+        });
+
+    </script>
+</body>
+</html>
+
